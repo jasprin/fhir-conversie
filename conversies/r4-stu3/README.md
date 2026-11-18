@@ -2,7 +2,7 @@
 
 Zet R4-resources op de Nictiz-profielen voor zib2020 om naar STU3-resources op de Nictiz-profielen voor zib2017.
 
-> **Status:** in opzet. Het bronmateriaal voor LaboratoryResults staat klaar; er zijn nog geen maps, mappingdocumenten of afgeleide testberichten.
+> **Status:** in opzet. Voor LaboratoryResults staan de testberichten en een concept van de [mappingtabel](mappings/mappingtabel.md) klaar; er zijn nog geen maps.
 
 | | Bron | Doel |
 | --- | --- | --- |
