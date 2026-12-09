@@ -45,6 +45,8 @@ Voor profielen op basis van zibs staat wat er inhoudelijk verandert tussen zib20
 
 **Documentatie vóór code.** Per map beschrijft een document in `conversies/<richting>/mappings/` de regels en keuzes, vóór de FML wordt geschreven ([B08](docs/beslissingen.md#b08)). Ontwerpkeuzes staan in [docs/beslissingen.md](docs/beslissingen.md).
 
+**Werken met agents.** Hoe AI-agents zelfstandig aan mappings werken en waar een mens beslist: [docs/agent-workflow.md](docs/agent-workflow.md) ([B11](docs/beslissingen.md#b11), voorstel).
+
 ## Repository-indeling
 
 ```text
@@ -63,6 +65,7 @@ conversies/
         expected/          verwachte uitvoer in de doelversie
 docs/
   beslissingen.md          ontwerpbeslissingen (B01, B02, ...)
+  agent-workflow.md        werkwijze voor AI-agents
   architectuur.svg
 scripts/                   bouwen, testen en valideren, met de richting als parameter
 docker/                    container voor de converter in servermodus

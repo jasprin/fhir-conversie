@@ -16,6 +16,7 @@ Status: **besloten**, **voorstel** (nog niet bevestigd) of **vervallen**.
 | [B08](#b08) | Mappings eerst documenteren, dan bouwen | besloten |
 | [B09](#b09) | Testmateriaal: ongewijzigde bron plus afgeleide testberichten | besloten |
 | [B10](#b10) | R4 → STU3, LaboratoryResults: Lab2patient als bron, ServiceRequest valt voorlopig weg | besloten |
+| [B11](#b11) | Agents werken aan mappings via pull requests, binnen vaste poorten en beslisrechten | voorstel |
 
 ---
 
@@ -114,3 +115,12 @@ Status: **besloten**, **voorstel** (nog niet bevestigd) of **vervallen**.
   - ServiceRequest (`lu-OrderData`) heeft geen tegenhanger in MedMij 2020.01 en valt bij de conversie weg, met de referenties ernaar.
 - **Alternatieven.** Het R4-materiaal in [Nictiz-testscripts](https://github.com/Nictiz/Nictiz-testscripts/tree/main/src/LaboratoryResults-3-0): niet gepubliceerd (alleen in `dev/`), testscripts uitgeschakeld, en de fixtures gebruiken extensies van een oudere beta.
 - **Open.** Of gegevens uit de aanvraag (zoals de aanvrager) toch in de Observation of het DiagnosticReport in STU3 moeten komen. Lab2patient is nog beta; een nieuwe versie kan het bronmateriaal veranderen.
+
+## B11
+
+**Agents werken aan mappings via pull requests, binnen vaste poorten en beslisrechten** · voorstel · 2026-12-09
+
+- **Aanleiding.** Mappingdocumenten en maps schrijven is veel werk dat AI-agents grotendeels zelfstandig kunnen doen. Dat mag niet ten koste gaan van juistheid en herleidbaarheid.
+- **Keuze.** Agents (analist, mapper, testdata, reviewer) werken lokaal in Claude Code via pull requests. De CI dwingt de kwaliteitspoorten af, een mens beslist over betekenis en merget. De workflow is gelijk voor alle richtingen. Uitwerking: [agent-workflow.md](agent-workflow.md).
+- **Alternatieven.** Alles met de hand: veilig, maar traag. Agents zonder harde poorten: sneller, maar fouten en weglatingen vallen dan pas laat op.
+- **Gevolg.** Er komen `CLAUDE.md`, `.claude/`, CODEOWNERS, branch protection en een CI met dekkingscontrole bij. `expected/`, `bron/`, scripts en CI vallen onder verplichte menselijke review.
