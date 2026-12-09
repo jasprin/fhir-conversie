@@ -1,0 +1,113 @@
+// R4 → STU3: Observation voor laboratoriumuitslagen
+
+// nl-core-LaboratoryTestResult → zib-LaboratoryTestResult-Observation. Regels LTR-01 tot en met LTR-29.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-LaboratoryTestResult" = "R4Stu3LaboratoryTestResult"
+
+uses "http://hl7.org/fhir/StructureDefinition/Observation" alias ObservationR4 as source
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Observation" alias ObservationR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Quantity" alias QuantityR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/CodeableConcept" alias CodeableConceptR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/string" alias stringR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/boolean" alias booleanR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Range" alias RangeR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Ratio" alias RatioR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/time" alias timeR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/dateTime" alias dateTimeR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Period" alias PeriodR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3LaboratoryTestResult(source src : ObservationR4, target tgt : ObservationR3) {
+  src as s then R4Stu3DomainResource(s, tgt) "resource";
+  src -> tgt.meta as m, m.profile = 'http://nictiz.nl/fhir/StructureDefinition/zib-LaboratoryTestResult-Observation' "LTR-01";
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "LTR-02";
+  // LTR-25: basedOn vervalt. partOf bestaat niet in STU3 en vervalt ook.
+  src.status as v -> tgt.status = v "LTR-03";
+  // LTR-04: de SNOMED-categorie die het STU3-profiel verplicht (V5)
+  src -> tgt.category as c, c.coding as cd, cd.system = 'http://snomed.info/sct',
+      cd.code = '49581000146104', cd.display = 'Laboratory test finding' "LTR-04-snomed";
+  src.category as v -> tgt.category as t then R4Stu3CodeableConcept(v, t) "LTR-04-05";
+  src.code as v -> tgt.code as t then R4Stu3CodeableConcept(v, t) "LTR-06";
+  src.subject as v -> tgt.subject as t then R4Stu3Reference(v, t) "LTR-07";
+  src.encounter as v -> tgt.context as t then R4Stu3Reference(v, t) "LTR-08";
+  src.effective : dateTime as v -> tgt.effective = create('dateTimeR3') as t then R4Stu3Primitive(v, t) "LTR-09-dateTime";
+  src.effective : Period as v -> tgt.effective = create('PeriodR3') as t then R4Stu3Period(v, t) "LTR-09-Period";
+  src.issued as v -> tgt.issued = v "LTR-10";
+  // LTR-11, LTR-12: alleen performers met een referentie; event-performerFunction vervalt (ALG-16).
+  src.performer as v where reference.exists() or identifier.exists() or display.exists()
+      -> tgt.performer as t then R4Stu3Reference(v, t) "LTR-11-12";
+  src as s then R4Stu3ObservationValue(s, tgt) "LTR-14";
+  src.dataAbsentReason as v -> tgt.dataAbsentReason as t then R4Stu3CodeableConcept(v, t) "LTR-15";
+  // LTR-16
+  src where interpretation.coding.exists() -> tgt.interpretation as t then R4Stu3Interpretation(src, t) "LTR-16";
+  // LTR-17, LTR-18
+  src where interpretation.text.exists() or note.text.exists()
+      -> tgt.comment = evaluate(src, interpretation.text.select('Interpretatie: ' + $this).combine(note.text.select('Toelichting: ' + $this)).join('\n\n'))
+      "LTR-17-18";
+  src.bodySite as v -> tgt.bodySite as t then R4Stu3CodeableConcept(v, t) "LTR-29-bodySite";
+  src.method as v -> tgt.method as t then R4Stu3CodeableConcept(v, t) "LTR-19";
+  src.specimen as v -> tgt.specimen as t then R4Stu3Reference(v, t) "LTR-20";
+  src.device as v -> tgt.device as t then R4Stu3Reference(v, t) "LTR-29-device";
+  src.referenceRange as v -> tgt.referenceRange as t then R4Stu3ReferenceRange(v, t) "LTR-21";
+  src.hasMember as v -> tgt.related as r, r.type = 'has-member', r.target as t then R4Stu3Reference(v, t) "LTR-22";
+  src.derivedFrom as v -> tgt.related as r, r.type = 'derived-from', r.target as t then R4Stu3Reference(v, t) "LTR-23";
+  src.extension as e where url = 'http://hl7.org/fhir/StructureDefinition/observation-sequelTo' then {
+    e.value as v -> tgt.related as r, r.type = 'sequel-to', r.target as t then R4Stu3Reference(v, t) "target";
+  } "LTR-24";
+  // LTR-28: de point-of-care-indicator vervalt.
+  src.component as v where code.coding.where(system = 'http://snomed.info/sct' and code = '405262001').empty()
+      -> tgt.component as t then R4Stu3ObservationComponent(v, t) "LTR-28";
+  // LTR-26, LTR-27: ext-CopyIndicator en ext-EdifactReferenceNumber vervallen via ALG-18.
+}
+
+// LTR-14: value[x]. SampledData komt in de profielen voor lab niet voor en is niet gemapt.
+group R4Stu3ObservationValue(source src, target tgt) {
+  src.value : Quantity as v -> tgt.value = create('QuantityR3') as t then R4Stu3Quantity(v, t) "Quantity";
+  src.value : CodeableConcept as v -> tgt.value = create('CodeableConceptR3') as t then R4Stu3CodeableConcept(v, t) "CodeableConcept";
+  src.value : string as v -> tgt.value = create('stringR3') as t then R4Stu3Primitive(v, t) "string";
+  src.value : boolean as v -> tgt.value = create('booleanR3') as t then R4Stu3Primitive(v, t) "boolean";
+  src.value : Range as v -> tgt.value = create('RangeR3') as t then R4Stu3Range(v, t) "Range";
+  src.value : Ratio as v -> tgt.value = create('RatioR3') as t then R4Stu3Ratio(v, t) "Ratio";
+  src.value : time as v -> tgt.value = create('timeR3') as t then R4Stu3Primitive(v, t) "time";
+  src.value : dateTime as v -> tgt.value = create('dateTimeR3') as t then R4Stu3Primitive(v, t) "dateTime";
+  src.value : Period as v -> tgt.value = create('PeriodR3') as t then R4Stu3Period(v, t) "Period";
+}
+
+// LTR-16: alle codings uit interpretation samen in één CodeableConcept.
+group R4Stu3Interpretation(source src, target tgt) {
+  src.interpretation as i then {
+    i.coding as c -> tgt.coding as tc then R4Stu3InterpretationCoding(c, tc) "coding";
+  } "codings";
+}
+
+// LTR-16: v3-ObservationInterpretation wordt v2-0078; andere systemen volgen ALG-01 tot en met ALG-04.
+group R4Stu3InterpretationCoding(source src, target tgt) {
+  src.system as s where $this = 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation'
+      -> tgt.system = 'http://hl7.org/fhir/v2/0078' "v2-0078";
+  src.system as s where $this != 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation'
+      -> tgt.system as t then R4Stu3CodeSystem(s, t) "other";
+  src.version as v -> tgt.version = v "version";
+  src.code as v -> tgt.code = v "code";
+  src.display as v -> tgt.display = v "display";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+group R4Stu3ReferenceRange(source src, target tgt) {
+  src.low as v -> tgt.low as t then R4Stu3Quantity(v, t) "low";
+  src.high as v -> tgt.high as t then R4Stu3Quantity(v, t) "high";
+  src.type as v -> tgt.type as t then R4Stu3CodeableConcept(v, t) "type";
+  src.appliesTo as v -> tgt.appliesTo as t then R4Stu3CodeableConcept(v, t) "appliesTo";
+  src.age as v -> tgt.age as t then R4Stu3Range(v, t) "age";
+  src.text as v -> tgt.text = v "text";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+group R4Stu3ObservationComponent(source src, target tgt) {
+  src.code as v -> tgt.code as t then R4Stu3CodeableConcept(v, t) "code";
+  src as s then R4Stu3ObservationValue(s, tgt) "value";
+  src.dataAbsentReason as v -> tgt.dataAbsentReason as t then R4Stu3CodeableConcept(v, t) "dataAbsentReason";
+  src where interpretation.coding.exists() -> tgt.interpretation as t then R4Stu3Interpretation(src, t) "interpretation";
+  src.referenceRange as v -> tgt.referenceRange as t then R4Stu3ReferenceRange(v, t) "referenceRange";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}

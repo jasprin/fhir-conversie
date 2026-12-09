@@ -1,0 +1,37 @@
+// R4 → STU3: Identifier en Reference
+
+// Regels ALG-21 en ALG-23 in mappings/mappingtabel.md.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-Identifier" = "R4Stu3Identifier"
+
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Reference" alias ReferenceR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/string" alias stringR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3Identifier(source src, target tgt) {
+  src.use as v -> tgt.use = v "use";
+  src.type as v -> tgt.type as t then R4Stu3CodeableConcept(v, t) "type";
+  src.system as v -> tgt.system = v "system";
+  src.value as v -> tgt.value = v "value";
+  src.period as v -> tgt.period as t then R4Stu3Period(v, t) "period";
+  src.assigner as v -> tgt.assigner as t then R4Stu3Reference(v, t) "assigner";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+// ALG-21: Reference.type bestaat niet in STU3 en vervalt.
+group R4Stu3Reference(source src, target tgt) {
+  src.reference as v -> tgt.reference = v "reference";
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "identifier";
+  src.display as v -> tgt.display = v "display";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+// Annotation (ALG-24): voor elementen die in STU3 ook een Annotation zijn, zoals Specimen.note.
+group R4Stu3Annotation(source src, target tgt) {
+  src.author : Reference as v -> tgt.author = create('ReferenceR3') as t then R4Stu3Reference(v, t) "authorReference";
+  src.author : string as v -> tgt.author = create('stringR3') as t then R4Stu3Primitive(v, t) "authorString";
+  src.time as v -> tgt.time = v "time";
+  src.text as v -> tgt.text = v "text";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}

@@ -1,0 +1,84 @@
+// R4 → STU3: Specimen voor laboratoriumuitslagen
+
+// nl-core-LaboratoryTestResult.Specimen → zib-LaboratoryTestResult-Specimen. Regels SPC-01 tot en met SPC-16.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-LaboratoryTestResult.Specimen" = "R4Stu3LaboratoryTestResultSpecimen"
+
+uses "http://hl7.org/fhir/StructureDefinition/Specimen" alias SpecimenR4 as source
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Specimen" alias SpecimenR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/dateTime" alias dateTimeR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Period" alias PeriodR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Duration" alias DurationR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/string" alias stringR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Reference" alias ReferenceR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/CodeableConcept" alias CodeableConceptR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3LaboratoryTestResultSpecimen(source src : SpecimenR4, target tgt : SpecimenR3) {
+  src as s then R4Stu3DomainResource(s, tgt) "resource";
+  src -> tgt.meta as m, m.profile = 'http://nictiz.nl/fhir/StructureDefinition/zib-LaboratoryTestResult-Specimen' "SPC-01";
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "SPC-02";
+  src.accessionIdentifier as v -> tgt.accessionIdentifier as t then R4Stu3Identifier(v, t) "SPC-03-accessionIdentifier";
+  src.status as v -> tgt.status = v "SPC-03-status";
+  src.type as v -> tgt.type as t then R4Stu3CodeableConcept(v, t) "SPC-04";
+  src.subject as v -> tgt.subject as t then R4Stu3Reference(v, t) "SPC-05-06";
+  src.receivedTime as v -> tgt.receivedTime = v "SPC-07-receivedTime";
+  src.parent as v -> tgt.parent as t then R4Stu3Reference(v, t) "SPC-07-parent";
+  src.request as v -> tgt.request as t then R4Stu3Reference(v, t) "SPC-03-request";
+  src.collection as v -> tgt.collection as t then R4Stu3SpecimenCollection(v, t) "collection";
+  src.processing as v -> tgt.processing as t then R4Stu3SpecimenProcessing(v, t) "SPC-03-processing";
+  src.container as v -> tgt.container as t then R4Stu3SpecimenContainer(v, t) "container";
+  // SPC-12: condition vervalt.
+  src.note as v -> tgt.note as t then R4Stu3Annotation(v, t) "SPC-16";
+}
+
+group R4Stu3SpecimenCollection(source src, target tgt) {
+  src.collector as v -> tgt.collector as t then R4Stu3Reference(v, t) "SPC-11-collector";
+  src.collected : dateTime as v -> tgt.collected = create('dateTimeR3') as t then R4Stu3Primitive(v, t) "SPC-08";
+  src.collected : Period as v -> tgt.collected = create('PeriodR3') as t then R4Stu3Period(v, t), R4Stu3CollectionDuration(src, t) "SPC-09";
+  src.quantity as v -> tgt.quantity as t then R4Stu3Quantity(v, t) "SPC-11-quantity";
+  src.method as v -> tgt.method as t then R4Stu3CodeableConcept(v, t) "SPC-11-method";
+  src.bodySite as v -> tgt.bodySite as t then R4Stu3BodySite(v, t) "SPC-13";
+  // SPC-12: fastingStatus[x] vervalt.
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+// SPC-10: collection.duration wordt de extensie period-duration op collectedPeriod.
+group R4Stu3CollectionDuration(source src, target tgt) {
+  src.duration as d -> tgt.extension as e, e.url = 'http://nictiz.nl/fhir/StructureDefinition/period-duration',
+      e.value = create('DurationR3') as t then R4Stu3Quantity(d, t) "SPC-10";
+}
+
+// SPC-13, ALG-14, ALG-15
+group R4Stu3BodySite(source src, target tgt) {
+  src as s then R4Stu3CodeableConcept(s, tgt) "codes";
+  src.extension as e where url = 'http://nictiz.nl/fhir/StructureDefinition/ext-AnatomicalLocation.Laterality'
+      -> tgt.extension as te, te.url = 'http://nictiz.nl/fhir/StructureDefinition/BodySite-Qualifier'
+      then R4Stu3ExtensionValue(e, te) "ALG-14";
+  src.extension as e where url = 'http://nictiz.nl/fhir/StructureDefinition/ext-LaboratoryTestResult.Specimen.Morphology'
+      -> tgt.extension as te, te.url = 'http://nictiz.nl/fhir/StructureDefinition/BodySite-Morphology'
+      then R4Stu3ExtensionValue(e, te) "ALG-15";
+}
+
+group R4Stu3SpecimenProcessing(source src, target tgt) {
+  src.description as v -> tgt.description = v "description";
+  src.procedure as v -> tgt.procedure as t then R4Stu3CodeableConcept(v, t) "procedure";
+  src.additive as v -> tgt.additive as t then R4Stu3Reference(v, t) "additive";
+  src.time : dateTime as v -> tgt.time = create('dateTimeR3') as t then R4Stu3Primitive(v, t) "timeDateTime";
+  src.time : Period as v -> tgt.time = create('PeriodR3') as t then R4Stu3Period(v, t) "timePeriod";
+}
+
+group R4Stu3SpecimenContainer(source src, target tgt) {
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "identifier";
+  // SPC-14
+  src.extension as e where url = 'http://hl7.org/fhir/StructureDefinition/specimen-sequenceNumber' then {
+    e.value as v -> tgt.identifier as t, t.value = v "SPC-14";
+  } "SPC-14-ext";
+  src.description as v -> tgt.description = v "SPC-15-description";
+  src.type as v -> tgt.type as t then R4Stu3CodeableConcept(v, t) "SPC-15-type";
+  src.capacity as v -> tgt.capacity as t then R4Stu3Quantity(v, t) "SPC-15-capacity";
+  src.specimenQuantity as v -> tgt.specimenQuantity as t then R4Stu3Quantity(v, t) "SPC-15-specimenQuantity";
+  src.additive : CodeableConcept as v -> tgt.additive = create('CodeableConceptR3') as t then R4Stu3CodeableConcept(v, t) "SPC-15-additiveCC";
+  src.additive : Reference as v -> tgt.additive = create('ReferenceR3') as t then R4Stu3Reference(v, t) "SPC-15-additiveRef";
+}

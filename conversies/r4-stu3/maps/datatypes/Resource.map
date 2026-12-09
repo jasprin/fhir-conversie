@@ -1,0 +1,26 @@
+// R4 → STU3: gedeelde regels voor resources
+
+// Regel ALG-20 in mappings/mappingtabel.md. Het STU3-profiel zet elke resource-map zelf.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-Resource" = "R4Stu3Resource"
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+imports "http://hl7.org/fhir/StructureMap/*4to3"
+
+group R4Stu3DomainResource(source src, target tgt) {
+  src.id as v -> tgt.id = v "id";
+  src.meta as m -> tgt.meta as tm then R4Stu3Meta(m, tm) "meta";
+  src.implicitRules as v -> tgt.implicitRules = v "implicitRules";
+  src.language as v -> tgt.language = v "language";
+  src.text as v -> tgt.text as t then Narrative(v, t) "text";
+  // Extensies op de resource: alleen de bekende, de rest vervalt (ALG-18).
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+// ALG-20: meta.profile vervalt hier; elke resource-map zet het STU3-profiel.
+group R4Stu3Meta(source src, target tgt) {
+  src.versionId as v -> tgt.versionId = v "versionId";
+  src.lastUpdated as v -> tgt.lastUpdated = v "lastUpdated";
+  src.security as v -> tgt.security as t then R4Stu3Coding(v, t) "security";
+  src.tag as v -> tgt.tag as t then R4Stu3Coding(v, t) "tag";
+}

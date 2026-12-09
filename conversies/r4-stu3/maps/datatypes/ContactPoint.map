@@ -1,0 +1,25 @@
+// R4 → STU3: contactgegevens (ContactPoint)
+
+// nl-core-ContactInformation-* → nl-core-contactpoint. Regels ALG-36 tot en met ALG-38.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-ContactPoint" = "R4Stu3ContactPoint"
+
+uses "http://hl7.org/fhir/3.0/StructureDefinition/CodeableConcept" alias CodeableConceptR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3ContactPoint(source src, target tgt) {
+  src.system as v -> tgt.system = v "ALG-38-system";
+  // ALG-36: TelecomType verhuist van system naar het ContactPoint zelf.
+  src.system as sys then {
+    sys.extension as e where url = 'http://nictiz.nl/fhir/StructureDefinition/ext-CodeSpecification'
+        -> tgt.extension as te, te.url = 'http://nictiz.nl/fhir/StructureDefinition/zib-ContactInformation-TelecomType'
+        then R4Stu3ExtensionValue(e, te) "ALG-36";
+  } "ALG-36-system";
+  src.value as v -> tgt.value = v "ALG-38-value";
+  src.use as v -> tgt.use = v "ALG-38-use";
+  src.rank as v -> tgt.rank = v "rank";
+  src.period as v -> tgt.period as t then R4Stu3Period(v, t) "period";
+  // ALG-37: ext-Comment vervalt, want R4Stu3Extensions kent hem niet.
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}

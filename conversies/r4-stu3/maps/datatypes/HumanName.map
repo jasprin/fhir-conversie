@@ -1,0 +1,19 @@
+// R4 → STU3: naamgegevens (HumanName)
+
+// nl-core-NameInformation → nl-core-humanname. Regels ALG-30 tot en met ALG-32.
+// De roepnaam (ALG-31) staat in de map voor Patient, omdat hij twee namen combineert.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-HumanName" = "R4Stu3HumanName"
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3HumanName(source src, target tgt) {
+  src.use as v -> tgt.use = v "use";
+  src.text as v -> tgt.text as t then R4Stu3Primitive(v, t) "text";
+  src.family as v -> tgt.family as t then R4Stu3Primitive(v, t) "family";
+  src.given as v -> tgt.given as t then R4Stu3Primitive(v, t) "given";
+  src.prefix as v -> tgt.prefix as t then R4Stu3Primitive(v, t) "prefix";
+  src.suffix as v -> tgt.suffix as t then R4Stu3Primitive(v, t) "suffix";
+  src.period as v -> tgt.period as t then R4Stu3Period(v, t) "period";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}

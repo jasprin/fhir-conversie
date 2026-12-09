@@ -1,0 +1,42 @@
+// R4 → STU3: Coding en CodeableConcept
+
+// Regels ALG-01 tot en met ALG-04 in mappings/mappingtabel.md.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-Coding" = "R4Stu3Coding"
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3CodeableConcept(source src, target tgt) {
+  src.coding as c -> tgt.coding as tc then R4Stu3Coding(c, tc) "coding";
+  src.text as v -> tgt.text as t then R4Stu3Primitive(v, t) "text";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+group R4Stu3Coding(source src, target tgt) {
+  src.system as s -> tgt.system as t then R4Stu3CodeSystem(s, t) "system";
+  src.version as v -> tgt.version = v "version";
+  src.code as v -> tgt.code = v "code";
+  src.display as v -> tgt.display = v "display";
+  src.userSelected as v -> tgt.userSelected = v "userSelected";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+// De URL van een codesysteem.
+group R4Stu3CodeSystem(source src, target tgt) {
+  // ALG-01
+  src.value as s where $this.startsWith('http://terminology.hl7.org/CodeSystem/v2-')
+      -> tgt.value = evaluate(s, 'http://hl7.org/fhir/v2/' + $this.substring(41)) "ALG-01";
+  // ALG-02. ObservationInterpretation volgt LTR-16 in de map voor Observation.
+  src.value as s where $this.startsWith('http://terminology.hl7.org/CodeSystem/v3-')
+      -> tgt.value = evaluate(s, 'http://hl7.org/fhir/v3/' + $this.substring(41)) "ALG-02";
+  // ALG-03, vaste lijst (V1)
+  src.value as s where $this = 'http://terminology.hl7.org/CodeSystem/observation-category'
+      or $this = 'http://terminology.hl7.org/CodeSystem/data-absent-reason'
+      -> tgt.value = evaluate(s, 'http://hl7.org/fhir/' + $this.substring(38)) "ALG-03";
+  // ALG-04. Andere systemen van terminology.hl7.org blijven ook ongewijzigd; de validatie vangt ze (V1).
+  src.value as s where ($this.startsWith('http://terminology.hl7.org/CodeSystem/v2-')
+      or $this.startsWith('http://terminology.hl7.org/CodeSystem/v3-')
+      or $this = 'http://terminology.hl7.org/CodeSystem/observation-category'
+      or $this = 'http://terminology.hl7.org/CodeSystem/data-absent-reason').not()
+      -> tgt.value = s "ALG-04";
+}

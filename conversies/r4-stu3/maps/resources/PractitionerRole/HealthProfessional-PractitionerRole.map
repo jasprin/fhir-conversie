@@ -1,0 +1,25 @@
+// R4 → STU3: PractitionerRole
+
+// nl-core-HealthProfessional-PractitionerRole → nl-core-practitionerrole. Regels PRR-01 tot en met PRR-05.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-HealthProfessional-PractitionerRole" = "R4Stu3HealthProfessionalPractitionerRole"
+
+uses "http://hl7.org/fhir/StructureDefinition/PractitionerRole" alias PractitionerRoleR4 as source
+uses "http://hl7.org/fhir/3.0/StructureDefinition/PractitionerRole" alias PractitionerRoleR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3PractitionerRole(source src : PractitionerRoleR4, target tgt : PractitionerRoleR3) {
+  src as s then R4Stu3DomainResource(s, tgt) "resource";
+  src -> tgt.meta as m, m.profile = 'http://fhir.nl/fhir/StructureDefinition/nl-core-practitionerrole' "PRR-01";
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "identifier";
+  src.active as v -> tgt.active = v "active";
+  src.period as v -> tgt.period as t then R4Stu3Period(v, t) "period";
+  src.practitioner as v -> tgt.practitioner as t then R4Stu3Reference(v, t) "PRR-02-practitioner";
+  src.organization as v -> tgt.organization as t then R4Stu3Reference(v, t) "PRR-02-organization";
+  src.code as v -> tgt.code as t then R4Stu3CodeableConcept(v, t) "code";
+  // PRR-03. STU3 staat in dit profiel één specialty toe; bij meer gaat alleen de eerste mee (V10).
+  src.specialty first as v -> tgt.specialty as t then R4Stu3CodeableConcept(v, t) "PRR-03";
+  // PRR-05: location vervalt.
+  src.telecom as v -> tgt.telecom as t then R4Stu3ContactPoint(v, t) "PRR-04";
+}

@@ -1,0 +1,76 @@
+// R4 → STU3: extensies en primitieve waarden
+
+// Regels ALG-10 tot en met ALG-18 in mappings/mappingtabel.md.
+// Een extensie die hier niet staat, vervalt (ALG-16, ALG-18).
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-Extension" = "R4Stu3Extension"
+
+uses "http://hl7.org/fhir/3.0/StructureDefinition/CodeableConcept" alias CodeableConceptR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Coding" alias CodingR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Reference" alias ReferenceR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Quantity" alias QuantityR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Period" alias PeriodR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/string" alias stringR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/code" alias codeR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/boolean" alias booleanR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/integer" alias integerR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/decimal" alias decimalR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/dateTime" alias dateTimeR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/date" alias dateR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/uri" alias uriR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+// De extensies van een element. src en tgt zijn het element zelf, niet de extensie.
+group R4Stu3Extensions(source src, target tgt) {
+  // Extensies van HL7 met dezelfde URL in R4 en STU3 (inleiding Extensies)
+  src.extension as e where url = 'http://hl7.org/fhir/StructureDefinition/humanname-own-name'
+      or url = 'http://hl7.org/fhir/StructureDefinition/humanname-own-prefix'
+      or url = 'http://hl7.org/fhir/StructureDefinition/humanname-partner-name'
+      or url = 'http://hl7.org/fhir/StructureDefinition/humanname-partner-prefix'
+      or url = 'http://hl7.org/fhir/StructureDefinition/humanname-assembly-order'
+      or url = 'http://hl7.org/fhir/StructureDefinition/iso21090-EN-qualifier'
+      or url.startsWith('http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-')
+      or url = 'http://hl7.org/fhir/StructureDefinition/data-absent-reason'
+      or url = 'http://hl7.org/fhir/StructureDefinition/patient-nationality'
+      -> tgt.extension as te then R4Stu3ExtensionCopy(e, te) "ALG-same-url";
+  // ALG-10
+  src.extension as e where url = 'http://nictiz.nl/fhir/StructureDefinition/ext-CodeSpecification'
+      -> tgt.extension as te, te.url = 'http://nictiz.nl/fhir/StructureDefinition/code-specification'
+      then R4Stu3ExtensionValue(e, te) "ALG-10";
+  // ALG-11
+  src.extension as e where url = 'http://nictiz.nl/fhir/StructureDefinition/ext-AddressInformation.AddressType'
+      -> tgt.extension as te, te.url = 'http://nictiz.nl/fhir/StructureDefinition/zib-AddressInformation-AddressType'
+      then R4Stu3ExtensionValue(e, te) "ALG-11";
+}
+
+// Een extensie met dezelfde URL, inclusief geneste extensies.
+group R4Stu3ExtensionCopy(source src, target tgt) {
+  src.url as u -> tgt.url = u "url";
+  src as s then R4Stu3ExtensionValue(s, tgt) "value";
+  src.extension as e -> tgt.extension as te then R4Stu3ExtensionCopy(e, te) "nested";
+}
+
+// De waarde van een extensie. Alleen de types die in de profielen voorkomen.
+group R4Stu3ExtensionValue(source src, target tgt) {
+  src.value : string as v -> tgt.value = create('stringR3') as t then R4Stu3Primitive(v, t) "string";
+  src.value : code as v -> tgt.value = create('codeR3') as t then R4Stu3Primitive(v, t) "code";
+  src.value : boolean as v -> tgt.value = create('booleanR3') as t then R4Stu3Primitive(v, t) "boolean";
+  src.value : integer as v -> tgt.value = create('integerR3') as t then R4Stu3Primitive(v, t) "integer";
+  src.value : decimal as v -> tgt.value = create('decimalR3') as t then R4Stu3Primitive(v, t) "decimal";
+  src.value : dateTime as v -> tgt.value = create('dateTimeR3') as t then R4Stu3Primitive(v, t) "dateTime";
+  src.value : date as v -> tgt.value = create('dateR3') as t then R4Stu3Primitive(v, t) "date";
+  src.value : uri as v -> tgt.value = create('uriR3') as t then R4Stu3Primitive(v, t) "uri";
+  src.value : CodeableConcept as v -> tgt.value = create('CodeableConceptR3') as t then R4Stu3CodeableConcept(v, t) "CodeableConcept";
+  src.value : Coding as v -> tgt.value = create('CodingR3') as t then R4Stu3Coding(v, t) "Coding";
+  src.value : Reference as v -> tgt.value = create('ReferenceR3') as t then R4Stu3Reference(v, t) "Reference";
+  src.value : Quantity as v -> tgt.value = create('QuantityR3') as t then R4Stu3Quantity(v, t) "Quantity";
+  src.value : Period as v -> tgt.value = create('PeriodR3') as t then R4Stu3Period(v, t) "Period";
+}
+
+// Een primitieve waarde met id en extensies.
+group R4Stu3Primitive(source src, target tgt) {
+  src.value as v -> tgt.value = v "value";
+  src.id as v -> tgt.id = v "id";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}

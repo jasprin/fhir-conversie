@@ -1,0 +1,310 @@
+{
+  "resourceType" : "Bundle",
+  "id" : "lu-blr-KWAL-l2p-2Minimaal-bericht-3KCLOINC",
+  "type" : "searchset",
+  "total" : 1,
+  "link" : [{
+    "relation" : "self",
+    "url" : "http://dummy.nictiz.nl/dummyquery/"
+  }],
+  "entry" : [{
+    "fullUrl" : "urn:uuid:3ae07fba-79e0-11f1-7975-020000000000",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "3ae07fba-79e0-11f1-7975-020000000000",
+      "meta" : {
+        "profile" : ["http://nictiz.nl/fhir/StructureDefinition/zib-LaboratoryTestResult-Observation"]
+      },
+      "identifier" : [{
+        "system" : "urn:oid:2.16.840.1.113883.2.4.3.11.999.25.4298.2",
+        "value" : "66666"
+      }],
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "49581000146104",
+          "display" : "Laboratory test finding"
+        }]
+      },
+      {
+        "coding" : [{
+          "system" : "http://hl7.org/fhir/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://loinc.org",
+          "code" : "14631-6",
+          "display" : "Bilirubine [mol/volume] in serum of plasma"
+        }]
+      },
+      "subject" : {
+        "reference" : "urn:uuid:3ae07e5c-79e0-11f1-7975-020000000000",
+        "display" : "Patient, E. XXX_Doppen"
+      },
+      "effectiveDateTime" : "2026-10-30",
+      "performer" : [{
+        "reference" : "urn:uuid:3ae07f1a-79e0-11f1-7975-020000000000",
+        "display" : "Healthcare provider (organization), organisation-id in system"
+      }],
+      "valueQuantity" : {
+        "value" : 5.4,
+        "unit" : "umol/L",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "umol/L"
+      }
+    },
+    "search" : {
+      "mode" : "match"
+    }
+  },
+  {
+    "fullUrl" : "urn:uuid:3ae07e5c-79e0-11f1-7975-020000000000",
+    "resource" : {
+      "resourceType" : "Patient",
+      "id" : "3ae07e5c-79e0-11f1-7975-020000000000",
+      "meta" : {
+        "profile" : ["http://fhir.nl/fhir/StructureDefinition/nl-core-patient"]
+      },
+      "identifier" : [{
+        "system" : "http://fhir.nl/fhir/NamingSystem/bsn",
+        "value" : "999900511"
+      }],
+      "name" : [{
+        "use" : "official",
+        "text" : "E. XXX_Doppen",
+        "family" : "XXX_Doppen",
+        "_family" : {
+          "extension" : [{
+            "url" : "http://hl7.org/fhir/StructureDefinition/humanname-own-name",
+            "valueString" : "XXX_Doppen"
+          }]
+        },
+        "given" : ["E."],
+        "_given" : [{
+          "extension" : [{
+            "url" : "http://hl7.org/fhir/StructureDefinition/iso21090-EN-qualifier",
+            "valueCode" : "IN"
+          }]
+        }]
+      }],
+      "gender" : "male",
+      "_gender" : {
+        "extension" : [{
+          "url" : "http://nictiz.nl/fhir/StructureDefinition/code-specification",
+          "valueCodeableConcept" : {
+            "coding" : [{
+              "system" : "http://hl7.org/fhir/v3/AdministrativeGender",
+              "code" : "M",
+              "display" : "Man"
+            }]
+          }
+        }]
+      },
+      "birthDate" : "1963-10-24"
+    },
+    "search" : {
+      "mode" : "include"
+    }
+  },
+  {
+    "fullUrl" : "urn:uuid:3ae07f1a-79e0-11f1-7975-020000000000",
+    "resource" : {
+      "resourceType" : "Organization",
+      "id" : "3ae07f1a-79e0-11f1-7975-020000000000",
+      "meta" : {
+        "profile" : ["http://fhir.nl/fhir/StructureDefinition/nl-core-organization"]
+      },
+      "type" : [{
+        "coding" : [{
+          "system" : "http://nictiz.nl/fhir/NamingSystem/organization-type",
+          "version" : "2024-11-14T22:13:01",
+          "code" : "L1",
+          "display" : "Laboratorium"
+        }]
+      }],
+      "name" : "Klinisch Chemisch Laboratorium 't Proefje"
+    },
+    "search" : {
+      "mode" : "include"
+    }
+  },
+  {
+    "fullUrl" : "urn:uuid:3ae07ed4-79e0-11f1-7975-020000000000",
+    "resource" : {
+      "resourceType" : "Organization",
+      "id" : "3ae07ed4-79e0-11f1-7975-020000000000",
+      "meta" : {
+        "profile" : ["http://fhir.nl/fhir/StructureDefinition/nl-core-organization"]
+      },
+      "identifier" : [{
+        "system" : "http://fhir.nl/fhir/NamingSystem/ura",
+        "value" : "00001111"
+      }],
+      "name" : "Huisartsenpraktijk Pulver & Partners",
+      "telecom" : [{
+        "system" : "phone",
+        "value" : "099-12345678"
+      }],
+      "address" : [{
+        "extension" : [{
+          "url" : "http://nictiz.nl/fhir/StructureDefinition/zib-AddressInformation-AddressType",
+          "valueCodeableConcept" : {
+            "coding" : [{
+              "system" : "http://hl7.org/fhir/v3/AddressUse",
+              "code" : "WP",
+              "display" : "Werkadres"
+            }]
+          }
+        }],
+        "use" : "work",
+        "line" : ["Dorpstraat 1"],
+        "_line" : [{
+          "extension" : [{
+            "url" : "http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-streetName",
+            "valueString" : "Dorpstraat"
+          },
+          {
+            "url" : "http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-houseNumber",
+            "valueString" : "1"
+          }]
+        }],
+        "city" : "Ons Dorp",
+        "postalCode" : "1234AA"
+      }]
+    },
+    "search" : {
+      "mode" : "include"
+    }
+  },
+  {
+    "fullUrl" : "urn:uuid:3ae07eac-79e0-11f1-7975-020000000000",
+    "resource" : {
+      "resourceType" : "Practitioner",
+      "id" : "3ae07eac-79e0-11f1-7975-020000000000",
+      "meta" : {
+        "profile" : ["http://fhir.nl/fhir/StructureDefinition/nl-core-practitioner"]
+      },
+      "identifier" : [{
+        "system" : "http://fhir.nl/fhir/NamingSystem/agb-z",
+        "value" : "00001111"
+      }],
+      "name" : [{
+        "use" : "official",
+        "text" : "Peter van Pulver",
+        "family" : "van Pulver",
+        "_family" : {
+          "extension" : [{
+            "url" : "http://hl7.org/fhir/StructureDefinition/humanname-own-prefix",
+            "valueString" : "van"
+          },
+          {
+            "url" : "http://hl7.org/fhir/StructureDefinition/humanname-own-name",
+            "valueString" : "Pulver"
+          }]
+        },
+        "given" : ["Peter"],
+        "_given" : [{
+          "extension" : [{
+            "url" : "http://hl7.org/fhir/StructureDefinition/iso21090-EN-qualifier",
+            "valueCode" : "BR"
+          }]
+        }]
+      }],
+      "telecom" : [{
+        "system" : "phone",
+        "value" : "1645645000"
+      }]
+    },
+    "search" : {
+      "mode" : "include"
+    }
+  },
+  {
+    "fullUrl" : "urn:uuid:3ae07e84-79e0-11f1-7975-020000000000",
+    "resource" : {
+      "resourceType" : "PractitionerRole",
+      "id" : "3ae07e84-79e0-11f1-7975-020000000000",
+      "meta" : {
+        "profile" : ["http://fhir.nl/fhir/StructureDefinition/nl-core-practitionerrole"]
+      },
+      "practitioner" : {
+        "reference" : "urn:uuid:3ae07eac-79e0-11f1-7975-020000000000",
+        "display" : "Healthcare professional (person), Peter van Pulver"
+      },
+      "organization" : {
+        "reference" : "urn:uuid:3ae07ed4-79e0-11f1-7975-020000000000",
+        "display" : "Healthcare provider (organization), Huisartsenpraktijk Pulver & Partners"
+      },
+      "specialty" : [{
+        "coding" : [{
+          "system" : "urn:oid:2.16.840.1.113883.2.4.6.7",
+          "code" : "0101",
+          "display" : "Huisartsen, niet nader gespecificeerd"
+        }]
+      }],
+      "telecom" : [{
+        "system" : "phone",
+        "value" : "1645645000"
+      }]
+    },
+    "search" : {
+      "mode" : "include"
+    }
+  },
+  {
+    "fullUrl" : "urn:uuid:3ae07f92-79e0-11f1-7975-020000000000",
+    "resource" : {
+      "resourceType" : "DiagnosticReport",
+      "id" : "3ae07f92-79e0-11f1-7975-020000000000",
+      "meta" : {
+        "profile" : ["http://nictiz.nl/fhir/StructureDefinition/zib-LaboratoryTestResult-DiagnosticReport"]
+      },
+      "identifier" : [{
+        "system" : "urn:oid:2.16.840.1.113883.2.4.3.11.60.25.1.1",
+        "value" : "AG02"
+      }],
+      "status" : "unknown",
+      "category" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "4241000179101",
+          "display" : "Laboratory report"
+        },
+        {
+          "system" : "http://hl7.org/fhir/v2/0074",
+          "code" : "LAB",
+          "display" : "Laboratory"
+        }]
+      },
+      "code" : {
+        "coding" : [{
+          "system" : "http://loinc.org",
+          "code" : "11502-2",
+          "display" : "Laboratory report"
+        }]
+      },
+      "subject" : {
+        "reference" : "urn:uuid:3ae07e5c-79e0-11f1-7975-020000000000",
+        "display" : "Patient, E. XXX_Doppen"
+      },
+      "effectiveDateTime" : "2026-10-30",
+      "performer" : [{
+        "actor" : {
+          "reference" : "urn:uuid:3ae07f1a-79e0-11f1-7975-020000000000",
+          "display" : "Healthcare provider (organization), organisation-id in system"
+        }
+      }],
+      "result" : [{
+        "reference" : "urn:uuid:3ae07fba-79e0-11f1-7975-020000000000",
+        "display" : "laboratorium_test"
+      }]
+    },
+    "search" : {
+      "mode" : "include"
+    }
+  }]
+}

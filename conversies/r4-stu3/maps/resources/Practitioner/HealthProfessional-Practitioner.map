@@ -1,0 +1,32 @@
+// R4 → STU3: Practitioner
+
+// nl-core-HealthProfessional-Practitioner → nl-core-practitioner. Regels PRA-01 tot en met PRA-05.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-HealthProfessional-Practitioner" = "R4Stu3HealthProfessionalPractitioner"
+
+uses "http://hl7.org/fhir/StructureDefinition/Practitioner" alias PractitionerR4 as source
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Practitioner" alias PractitionerR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3Practitioner(source src : PractitionerR4, target tgt : PractitionerR3) {
+  src as s then R4Stu3DomainResource(s, tgt) "resource";
+  src -> tgt.meta as m, m.profile = 'http://fhir.nl/fhir/StructureDefinition/nl-core-practitioner' "PRA-01";
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "PRA-02";
+  src.active as v -> tgt.active = v "active";
+  src.name as v -> tgt.name as t then R4Stu3HumanName(v, t) "PRA-03-name";
+  src.telecom as v -> tgt.telecom as t then R4Stu3ContactPoint(v, t) "PRA-03-telecom";
+  src.address as v -> tgt.address as t then R4Stu3Address(v, t) "PRA-03-address";
+  src.gender as v -> tgt.gender as t then R4Stu3Primitive(v, t) "PRA-04";
+  src.birthDate as v -> tgt.birthDate = v "birthDate";
+  src.qualification as v -> tgt.qualification as t then R4Stu3Qualification(v, t) "PRA-05";
+  src.communication as v -> tgt.communication as t then R4Stu3CodeableConcept(v, t) "communication";
+}
+
+group R4Stu3Qualification(source src, target tgt) {
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "identifier";
+  src.code as v -> tgt.code as t then R4Stu3CodeableConcept(v, t) "code";
+  src.period as v -> tgt.period as t then R4Stu3Period(v, t) "period";
+  src.issuer as v -> tgt.issuer as t then R4Stu3Reference(v, t) "issuer";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}

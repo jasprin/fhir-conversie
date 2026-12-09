@@ -1,0 +1,44 @@
+// R4 → STU3: DiagnosticReport voor laboratoriumuitslagen
+
+// lu-LaboratoryTestResult-DiagnosticReport → zib-LaboratoryTestResult-DiagnosticReport. Regels DR-01 tot en met DR-16.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-LaboratoryTestResult-DiagnosticReport" = "R4Stu3LaboratoryTestResultDiagnosticReport"
+
+uses "http://hl7.org/fhir/StructureDefinition/DiagnosticReport" alias DiagnosticReportR4 as source
+uses "http://hl7.org/fhir/3.0/StructureDefinition/DiagnosticReport" alias DiagnosticReportR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/dateTime" alias dateTimeR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Period" alias PeriodR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+imports "http://hl7.org/fhir/StructureMap/*4to3"
+
+group R4Stu3LaboratoryTestResultDiagnosticReport(source src : DiagnosticReportR4, target tgt : DiagnosticReportR3) {
+  src as s then R4Stu3DomainResource(s, tgt) "resource";
+  src -> tgt.meta as m, m.profile = 'http://nictiz.nl/fhir/StructureDefinition/zib-LaboratoryTestResult-DiagnosticReport' "DR-01";
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "DR-02";
+  // DR-03: basedOn vervalt.
+  src.status as v -> tgt.status = v "DR-04";
+  // DR-05, DR-06: STU3 heeft één category; de SNOMED-code eerst (V5).
+  src -> tgt.category as c then R4Stu3DiagnosticReportCategory(src, c) "DR-05-06";
+  src.code as v -> tgt.code as t then R4Stu3CodeableConcept(v, t) "DR-07";
+  src.subject as v -> tgt.subject as t then R4Stu3Reference(v, t) "DR-08";
+  src.encounter as v -> tgt.context as t then R4Stu3Reference(v, t) "DR-09";
+  src.effective : dateTime as v -> tgt.effective = create('dateTimeR3') as t then R4Stu3Primitive(v, t) "DR-10-dateTime";
+  src.effective : Period as v -> tgt.effective = create('PeriodR3') as t then R4Stu3Period(v, t) "DR-10-Period";
+  src.issued as v -> tgt.issued = v "DR-11";
+  // DR-12. Een referentie naar PractitionerRole (ALG-22) is nog niet gebouwd.
+  src.performer as v -> tgt.performer as p, p.actor as t then R4Stu3Reference(v, t) "DR-12";
+  src.specimen as v -> tgt.specimen as t then R4Stu3Reference(v, t) "DR-13";
+  src.result as v -> tgt.result as t then R4Stu3Reference(v, t) "DR-14";
+  src.conclusion as v -> tgt.conclusion = v "DR-15";
+  src.conclusionCode as v -> tgt.codedDiagnosis as t then R4Stu3CodeableConcept(v, t) "DR-16-codedDiagnosis";
+  src.presentedForm as v -> tgt.presentedForm as t then Attachment(v, t) "DR-16-presentedForm";
+}
+
+group R4Stu3DiagnosticReportCategory(source src, target tgt) {
+  src -> tgt.coding as cd, cd.system = 'http://snomed.info/sct', cd.code = '4241000179101',
+      cd.display = 'Laboratory report' "DR-05-snomed";
+  src.category as cat then {
+    cat.coding as c -> tgt.coding as tc then R4Stu3Coding(c, tc) "coding";
+  } "DR-05-06";
+}

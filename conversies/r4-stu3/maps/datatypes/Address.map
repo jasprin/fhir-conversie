@@ -1,0 +1,21 @@
+// R4 → STU3: adresgegevens (Address)
+
+// nl-core-AddressInformation → nl-core-address. Regels ALG-33 tot en met ALG-35.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-Address" = "R4Stu3Address"
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3Address(source src, target tgt) {
+  src.use as v -> tgt.use = v "use";
+  src.type as v -> tgt.type = v "type";
+  src.text as v -> tgt.text as t then R4Stu3Primitive(v, t) "text";
+  src.line as v -> tgt.line as t then R4Stu3Primitive(v, t) "line";
+  src.city as v -> tgt.city as t then R4Stu3Primitive(v, t) "city";
+  src.district as v -> tgt.district as t then R4Stu3Primitive(v, t) "district";
+  src.state as v -> tgt.state as t then R4Stu3Primitive(v, t) "state";
+  src.postalCode as v -> tgt.postalCode as t then R4Stu3Primitive(v, t) "postalCode";
+  src.country as v -> tgt.country as t then R4Stu3Primitive(v, t) "country";
+  src.period as v -> tgt.period as t then R4Stu3Period(v, t) "period";
+  src as s then R4Stu3Extensions(s, tgt) "ALG-34";
+}

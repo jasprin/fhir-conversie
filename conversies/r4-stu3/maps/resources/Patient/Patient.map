@@ -1,0 +1,87 @@
+// R4 → STU3: Patient
+
+// nl-core-Patient → nl-core-patient. Regels PAT-01 tot en met PAT-11 in mappings/mappingtabel.md.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-Patient" = "R4Stu3Patient"
+
+uses "http://hl7.org/fhir/StructureDefinition/Patient" alias PatientR4 as source
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Patient" alias PatientR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/boolean" alias booleanR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/dateTime" alias dateTimeR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/integer" alias integerR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/code" alias codeR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3Patient(source src : PatientR4, target tgt : PatientR3) {
+  src as s then R4Stu3DomainResource(s, tgt) "resource";
+  src -> tgt.meta as m, m.profile = 'http://fhir.nl/fhir/StructureDefinition/nl-core-patient' "PAT-01";
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "PAT-02";
+  src.active as v -> tgt.active = v "active";
+  // PAT-03, ALG-30: de officiële naam, met de roepnaam erin (ALG-31)
+  src.name as n where use = 'official' -> tgt.name as t then R4Stu3HumanName(n, t), R4Stu3Roepnaam(src, t) "PAT-03";
+  // ALG-31: zonder officiële naam blijft de roepnaam een eigen HumanName
+  src where name.where(use = 'official').empty() then {
+    src.name as n where use = 'usual' -> tgt.name as t then R4Stu3HumanName(n, t) "usual";
+  } "PAT-03-usual";
+  // Andere namen dan official en usual: HL7
+  src.name as n where use.exists().not() or (use != 'official' and use != 'usual')
+      -> tgt.name as t then R4Stu3HumanName(n, t) "PAT-03-other";
+  src.telecom as v -> tgt.telecom as t then R4Stu3ContactPoint(v, t) "PAT-04-telecom";
+  src.gender as v -> tgt.gender as t then R4Stu3Primitive(v, t) "PAT-05";
+  src.birthDate as v -> tgt.birthDate as t then R4Stu3Primitive(v, t) "PAT-06-birthDate";
+  src.deceased : boolean as v -> tgt.deceased = create('booleanR3') as t then R4Stu3Primitive(v, t) "PAT-06-deceasedBoolean";
+  src.deceased : dateTime as v -> tgt.deceased = create('dateTimeR3') as t then R4Stu3Primitive(v, t) "PAT-06-deceasedDateTime";
+  src.address as v -> tgt.address as t then R4Stu3Address(v, t) "PAT-04-address";
+  src.maritalStatus as v -> tgt.maritalStatus as t then R4Stu3CodeableConcept(v, t) "PAT-07-maritalStatus";
+  src.multipleBirth : boolean as v -> tgt.multipleBirth = create('booleanR3') as t then R4Stu3Primitive(v, t) "PAT-06-multipleBirthBoolean";
+  src.multipleBirth : integer as v -> tgt.multipleBirth = create('integerR3') as t then R4Stu3Primitive(v, t) "PAT-06-multipleBirthInteger";
+  src.contact as v -> tgt.contact as t then R4Stu3PatientContact(v, t) "contact";
+  src.communication as v -> tgt.communication as t then R4Stu3PatientCommunication(v, t) "communication";
+  // PAT-11. Een referentie naar PractitionerRole (ALG-22) is nog niet gebouwd.
+  src.generalPractitioner as v -> tgt.generalPractitioner as t then R4Stu3Reference(v, t) "PAT-11";
+  src.managingOrganization as v -> tgt.managingOrganization as t then R4Stu3Reference(v, t) "managingOrganization";
+}
+
+// ALG-31: de voornamen van de roepnaam (use = usual) komen als given met kwalificatie CL in de officiële naam.
+group R4Stu3Roepnaam(source src, target tgt) {
+  src.name as n where use = 'usual' then {
+    n.given as g -> tgt.given as tg then R4Stu3Primitive(g, tg), R4Stu3RoepnaamQualifier(g, tg) "given";
+  } "ALG-31";
+}
+
+group R4Stu3RoepnaamQualifier(source src, target tgt) {
+  src -> tgt.extension as e, e.url = 'http://hl7.org/fhir/StructureDefinition/iso21090-EN-qualifier',
+      e.value = create('codeR3') as c, c.value = 'CL' "CL";
+}
+
+// PAT-07, PAT-10: patient-relatedPerson vervalt via ALG-18.
+group R4Stu3PatientContact(source src, target tgt) {
+  src.relationship as v -> tgt.relationship as t then R4Stu3CodeableConcept(v, t) "relationship";
+  src.name as v -> tgt.name as t then R4Stu3HumanName(v, t) "name";
+  src.telecom as v -> tgt.telecom as t then R4Stu3ContactPoint(v, t) "telecom";
+  src.address as v -> tgt.address as t then R4Stu3Address(v, t) "address";
+  src.gender as v -> tgt.gender as t then R4Stu3Primitive(v, t) "gender";
+  src.organization as v -> tgt.organization as t then R4Stu3Reference(v, t) "organization";
+  src.period as v -> tgt.period as t then R4Stu3Period(v, t) "period";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+// PAT-07, PAT-09
+group R4Stu3PatientCommunication(source src, target tgt) {
+  src.language as v -> tgt.language as t then R4Stu3CodeableConcept(v, t) "language";
+  src.preferred as v -> tgt.preferred = v "preferred";
+  // ALG-13
+  src.extension as e where url = 'http://hl7.org/fhir/StructureDefinition/patient-proficiency'
+      -> tgt.extension as te, te.url = 'http://nictiz.nl/fhir/StructureDefinition/patient-proficiency'
+      then R4Stu3ProficiencyParts(e, te) "ALG-13";
+  // ALG-12
+  src.extension as e where url = 'http://nictiz.nl/fhir/StructureDefinition/ext-Comment'
+      -> tgt.extension as te, te.url = 'http://nictiz.nl/fhir/StructureDefinition/Comment'
+      then R4Stu3ExtensionValue(e, te) "ALG-12";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+group R4Stu3ProficiencyParts(source src, target tgt) {
+  src.extension as e -> tgt.extension as te then R4Stu3ExtensionCopy(e, te) "parts";
+}

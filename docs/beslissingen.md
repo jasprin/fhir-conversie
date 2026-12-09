@@ -88,7 +88,8 @@ Status: **besloten**, **voorstel** (nog niet bevestigd) of **vervallen**.
   - `Bundle4to3` werkt niet zoals hij is: het aanmaken van de resource in een entry faalt (`sd is null`).
   - In de richting STU3 → R4 bleek dat de HL7-maps codesystemen ongewijzigd overnemen (bijvoorbeeld `http://hl7.org/fhir/v2/0078`), en dat de uitvoer dan niet geldig is in de doelversie.
 - **Keuze.** We schrijven eigen maps. De HL7-maps zijn de referentie voor de basisconversie: wat een mappingdocument niet noemt, gaat zoals HL7 het doet. Een afwijking van HL7 staat expliciet in het mappingdocument.
-- **Open.** Nagaan of de HL7-maps voor afzonderlijke resources en datatypes (zoals `Observation4to3`) wel te importeren zijn. Dan hoeven we de basisconversie niet zelf te schrijven.
+- **Uitgezocht (2026-12-09).** De HL7-maps voor afzonderlijke resources en datatypes zijn wel te importeren (`imports "http://hl7.org/fhir/StructureMap/*4to3"`); de groep `Patient` en `Narrative` werkten met Validator 7.0.10. Ze nemen codesystemen echter ongewijzigd over en zetten R4-only extensies door, dus voor LaboratoryResults zijn alleen generieke groepen als `Narrative` en `Attachment` overgenomen. De rest staat in eigen maps.
+- **Gevolg.** Het aanmaken van een resource in een Bundle-entry werkt met een alias in `uses` en `create('<Type>R3')`; zo doet `Bundle.map` het.
 
 ## B08
 

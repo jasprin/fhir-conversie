@@ -2,7 +2,7 @@
 
 Welke R4-elementen van Lab2patient naar welke STU3-elementen van MedMij LaboratoryResults 2020.01 gaan, per resource. Dit document komt vóór de FML ([B08](../../../docs/beslissingen.md#b08)).
 
-> **Status:** concept, nog niet gebouwd. Open vragen staan [onderaan](#open-vragen).
+> **Status:** concept, gebouwd in [`maps/`](../maps/) behalve ALG-22 en de regels die op V8 en V9 wachten. Elke regel staat met zijn nummer als commentaar of regelnaam in de FML. Open vragen staan [onderaan](#open-vragen).
 
 | | R4 (bron) | STU3 (doel) |
 | --- | --- | --- |

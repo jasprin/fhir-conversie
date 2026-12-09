@@ -1,0 +1,34 @@
+// R4 → STU3: Quantity, Range, Ratio en Period
+
+// Regel ALG-23 in mappings/mappingtabel.md.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-Quantity" = "R4Stu3Quantity"
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3Quantity(source src, target tgt) {
+  src.value as v -> tgt.value = v "value";
+  src.comparator as v -> tgt.comparator = v "comparator";
+  src.unit as v -> tgt.unit = v "unit";
+  src.system as v -> tgt.system = v "system";
+  src.code as v -> tgt.code = v "code";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+group R4Stu3Range(source src, target tgt) {
+  src.low as v -> tgt.low as t then R4Stu3Quantity(v, t) "low";
+  src.high as v -> tgt.high as t then R4Stu3Quantity(v, t) "high";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+group R4Stu3Ratio(source src, target tgt) {
+  src.numerator as v -> tgt.numerator as t then R4Stu3Quantity(v, t) "numerator";
+  src.denominator as v -> tgt.denominator as t then R4Stu3Quantity(v, t) "denominator";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
+
+group R4Stu3Period(source src, target tgt) {
+  src.start as v -> tgt.start = v "start";
+  src.end as v -> tgt.end = v "end";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}

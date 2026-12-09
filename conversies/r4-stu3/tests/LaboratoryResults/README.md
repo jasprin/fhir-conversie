@@ -62,3 +62,11 @@ Stand op 2026-11-12, met Validator 7.0.5: geen fouten in de inhoud meer. Wel res
 | `276833005` (24-uursurine) niet in `Monstermateriaal-en-Microorganisme-Codelijsten` | Nog niet uitgezocht; mogelijk een verschil in de SNOMED NL-editie op tx.fhir.org. |
 
 ServiceRequest (`lu-OrderData`) blijft in de invoer staan; de conversie laat hem weg ([B10](../../../../docs/beslissingen.md#b10)).
+
+## Verwachte uitvoer in `expected/`
+
+De STU3-Bundles die de maps maken van de berichten in `input/`, met dezelfde bestandsnaam. Gemaakt met `UPDATE=1 scripts/test.sh r4-stu3 LaboratoryResults` (Validator 7.0.10, `hl7.fhir.xver.r4` 1.2.0).
+
+**Status: nog niet gereviewd en nog niet gevalideerd tegen `nictiz.fhir.nl.stu3.zib2017`.** De bestanden leggen vast wat de maps nu doen, zodat elke wijziging als diff zichtbaar wordt. Wat inhoudelijk niet klopt, wordt een wijziging in de mappingtabel en de map, met een nieuwe `expected/`.
+
+Wat in elke Bundle verandert ten opzichte van `input/`: ServiceRequest vervalt, `basedOn` naar ServiceRequest vervalt, en de performer van Observation met alleen een rol (PPRF, zonder referentie) vervalt (LTR-11, LTR-12).

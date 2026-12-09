@@ -1,0 +1,58 @@
+// R4 → STU3: Bundle
+
+// Regels BUN-01 tot en met BUN-05 in mappings/mappingtabel.md.
+// Stuurt elke entry naar de map van het resourcetype, en bij Observation, DiagnosticReport en Specimen op profiel.
+// Een entry zonder map vervalt in zijn geheel (BUN-04).
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-Bundle" = "R4Stu3Bundle"
+
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias BundleR4 as source
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Bundle" alias BundleR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Observation" alias ObservationR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/DiagnosticReport" alias DiagnosticReportR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Specimen" alias SpecimenR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Patient" alias PatientR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Practitioner" alias PractitionerR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/PractitionerRole" alias PractitionerRoleR3 as target
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Organization" alias OrganizationR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3Bundle(source src : BundleR4, target tgt : BundleR3) {
+  src.id as v -> tgt.id = v "BUN-01-id";
+  src.meta as v -> tgt.meta as t then R4Stu3Meta(v, t) "BUN-01-meta";
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "identifier";
+  src.type as v -> tgt.type = v "BUN-01-type";
+  src.total as v -> tgt.total = v "BUN-01-total";
+  src.link as v -> tgt.link as t then R4Stu3BundleLink(v, t) "BUN-01-link";
+  // BUN-03, BUN-04, BUN-05: alleen entries waarvoor een map bestaat
+  src.entry as e where
+         (resource.is(Observation) and resource.meta.profile contains 'http://nictiz.nl/fhir/StructureDefinition/nl-core-LaboratoryTestResult')
+      or (resource.is(DiagnosticReport) and resource.meta.profile contains 'http://nictiz.nl/fhir/StructureDefinition/lu-LaboratoryTestResult-DiagnosticReport')
+      or (resource.is(Specimen) and resource.meta.profile contains 'http://nictiz.nl/fhir/StructureDefinition/nl-core-LaboratoryTestResult.Specimen')
+      or resource.is(Patient) or resource.is(Practitioner) or resource.is(PractitionerRole) or resource.is(Organization)
+      -> tgt.entry as te then R4Stu3BundleEntry(e, te) "BUN-03";
+}
+
+group R4Stu3BundleLink(source src, target tgt) {
+  src.relation as v -> tgt.relation = v "relation";
+  src.url as v -> tgt.url = v "url";
+}
+
+// BUN-02, BUN-03
+group R4Stu3BundleEntry(source src, target tgt) {
+  src.fullUrl as v -> tgt.fullUrl = v "BUN-02-fullUrl";
+  src.search as s -> tgt.search as ts then R4Stu3BundleSearch(s, ts) "BUN-02-search";
+  src.resource : Observation as r -> tgt.resource = create('ObservationR3') as t then R4Stu3LaboratoryTestResult(r, t) "Observation";
+  src.resource : DiagnosticReport as r -> tgt.resource = create('DiagnosticReportR3') as t then R4Stu3LaboratoryTestResultDiagnosticReport(r, t) "DiagnosticReport";
+  src.resource : Specimen as r -> tgt.resource = create('SpecimenR3') as t then R4Stu3LaboratoryTestResultSpecimen(r, t) "Specimen";
+  src.resource : Patient as r -> tgt.resource = create('PatientR3') as t then R4Stu3Patient(r, t) "Patient";
+  src.resource : Practitioner as r -> tgt.resource = create('PractitionerR3') as t then R4Stu3Practitioner(r, t) "Practitioner";
+  src.resource : PractitionerRole as r -> tgt.resource = create('PractitionerRoleR3') as t then R4Stu3PractitionerRole(r, t) "PractitionerRole";
+  src.resource : Organization as r -> tgt.resource = create('OrganizationR3') as t then R4Stu3Organization(r, t) "Organization";
+}
+
+group R4Stu3BundleSearch(source src, target tgt) {
+  src.mode as v -> tgt.mode = v "mode";
+  src.score as v -> tgt.score = v "score";
+}

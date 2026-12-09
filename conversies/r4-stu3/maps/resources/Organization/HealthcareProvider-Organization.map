@@ -1,0 +1,32 @@
+// R4 → STU3: Organization
+
+// nl-core-HealthcareProvider-Organization → nl-core-organization. Regels ORG-01 tot en met ORG-06.
+
+map "http://medmij.nl/fhir/StructureMap/r4-stu3-HealthcareProvider-Organization" = "R4Stu3HealthcareProviderOrganization"
+
+uses "http://hl7.org/fhir/StructureDefinition/Organization" alias OrganizationR4 as source
+uses "http://hl7.org/fhir/3.0/StructureDefinition/Organization" alias OrganizationR3 as target
+
+imports "http://medmij.nl/fhir/StructureMap/r4-stu3-*"
+
+group R4Stu3Organization(source src : OrganizationR4, target tgt : OrganizationR3) {
+  src as s then R4Stu3DomainResource(s, tgt) "resource";
+  src -> tgt.meta as m, m.profile = 'http://fhir.nl/fhir/StructureDefinition/nl-core-organization' "ORG-01";
+  src.identifier as v -> tgt.identifier as t then R4Stu3Identifier(v, t) "ORG-02";
+  src.active as v -> tgt.active = v "active";
+  src.type as v -> tgt.type as t then R4Stu3CodeableConcept(v, t) "ORG-03";
+  src.name as v -> tgt.name = v "ORG-04";
+  src.alias as v -> tgt.alias = v "alias";
+  src.telecom as v -> tgt.telecom as t then R4Stu3ContactPoint(v, t) "ORG-05-telecom";
+  src.address as v -> tgt.address as t then R4Stu3Address(v, t) "ORG-05-address";
+  src.partOf as v -> tgt.partOf as t then R4Stu3Reference(v, t) "ORG-06-partOf";
+  src.contact as v -> tgt.contact as t then R4Stu3OrganizationContact(v, t) "ORG-06-contact";
+}
+
+group R4Stu3OrganizationContact(source src, target tgt) {
+  src.purpose as v -> tgt.purpose as t then R4Stu3CodeableConcept(v, t) "purpose";
+  src.name as v -> tgt.name as t then R4Stu3HumanName(v, t) "name";
+  src.telecom as v -> tgt.telecom as t then R4Stu3ContactPoint(v, t) "telecom";
+  src.address as v -> tgt.address as t then R4Stu3Address(v, t) "address";
+  src as s then R4Stu3Extensions(s, tgt) "extensions";
+}
