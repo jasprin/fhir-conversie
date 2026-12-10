@@ -8,7 +8,7 @@ Hoe de [agent-workflow](../../../docs/agent-workflow.md) ([B11](../../../docs/be
 
 | Wat | Stand |
 | --- | --- |
-| Mappingtabel | [`mappings/mappingtabel.md`](../mappings/mappingtabel.md): concept, 120 regels (ALG, BUN, LTR, DR, SPC, PAT, PRA, PRR, ORG), open vragen V1 tot en met V10 (V7 besloten) |
+| Mappingtabel | [`mappings/mappingtabel.md`](../mappings/mappingtabel.md): concept, 120 regels (ALG, BUN, LTR, DR, SPC, PAT, PRA, PRR, ORG). Van de open vragen zijn V1 tot en met V5, V7 en V10 uitgezocht of besloten; V6, V8 en V9 liggen bij Jasper |
 | Testmateriaal | 7 R4-Bundles in [`tests/LaboratoryResults/input/`](../tests/LaboratoryResults/README.md), synthetisch; `expected/` bestaat nog niet |
 | Maps | Geen |
 | Fundament (CLAUDE.md, subagents, CI, CODEOWNERS) | Geen |
@@ -62,8 +62,8 @@ Wat Jasper (of een aangewezen reviewer) beslist, en wanneer. De analist bereidt 
 | --- | --- | --- |
 | Start | Deze aanpak; het fundament (stap 1) | Alles |
 | Na stap 2 | Status per regelgroep in de mappingtabel | Bouwen van die groep |
-| Voor de map die het raakt | V2 (onbekende extensies), V3 (PractitionerRole), V4 (codes adres en organisatie), V5 (displays SNOMED-categorie), V6 (PPRF en RESP), V10 (meerdere specialismen) | De betreffende regels |
-| Mag wachten | V1 (codesystemen aanvullen), V8 (isolaat), V9 (Device, Location): niet in het testmateriaal | Niets in deze slice; de regels krijgen status *open* en vallen buiten de eerste dekkingseis |
+| Voor Observation (stap 6) | V6: komt de uitvoerder (PPRF) mee in `performer`, of alleen het verantwoordelijke laboratorium (RESP)? | LTR-11, LTR-12 |
+| Bij akkoord op deze aanpak | V8 en V9: vallen microbiologie (isolaat), bronmonster (Device) en Location in de eerste slice? Zo niet, dan krijgen die regels status *open* en vallen ze buiten de eerste dekkingseis | SPC-04, SPC-06, PRR-05 |
 | Per pull request | Eerste versie en elke wijziging van `expected/` | Merge |
 
 **Zones voor deze richting.** In de eerste slice staat alles behalve documentatie op *eerst voorstel* (workflow, iteratiestap 2). Daarna is de verwachting:
@@ -81,9 +81,9 @@ Elke stap is één issue en één kleine pull request.
 1. **Fundament.** `CLAUDE.md`, de vier subagents, `.claude/settings.json`, CODEOWNERS, branch protection, `conversie.yaml`, `INTENT.md` en een CI met poort 1 en 2. Samen met Jasper.
 2. **Mappingtabel op status.** Analist zet de regels op status en legt de beslismomenten voor.
 3. **Datatypes en Organization.** De eerste map met weinig betekenisrisico, om de keten (compileren, omzetten, `expected/`, review) te beproeven. Poort 3 (valideren) en 5 (regressie) gaan hier aan.
-4. **Patient, Practitioner, PractitionerRole.** Na V3 en V10.
-5. **Specimen en DiagnosticReport.** Na V5.
-6. **Observation.** Na V5 en V6; de meeste kritieke waarden. Poort 4 (dekking) moet hier aan staan.
+4. **Patient, Practitioner, PractitionerRole.**
+5. **Specimen en DiagnosticReport.**
+6. **Observation.** Na V6; de meeste kritieke waarden. Poort 4 (dekking) moet hier aan staan.
 7. **Bundle.** Entries per profiel naar de juiste map; ServiceRequest vervalt (B10).
 8. **Evaluatie.** Welke voorstellen zijn steeds ongewijzigd goedgekeurd (een zone omhoog), welke fouten herhaalden zich (een harde constraint).
 

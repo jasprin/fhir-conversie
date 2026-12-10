@@ -44,7 +44,7 @@ De basisconversie van HL7 neemt `Coding.system` ongewijzigd over. Codesystemen v
 | --- | --- | --- | --- | --- | --- |
 | ALG-01 | `http://terminology.hl7.org/CodeSystem/v2-<tabel>` | `http://hl7.org/fhir/v2/<tabel>` | Systeem vervangen; code en display blijven. | Bijvoorbeeld v2-0074 in DiagnosticReport.category. | ✓ |
 | ALG-02 | `http://terminology.hl7.org/CodeSystem/v3-<naam>` | `http://hl7.org/fhir/v3/<naam>` | Idem. | Onder meer AdministrativeGender, AddressUse, NullFlavor. Uitzondering: ObservationInterpretation, zie LTR-16. | ✓ |
-| ALG-03 | `http://terminology.hl7.org/CodeSystem/<naam>` | `http://hl7.org/fhir/<naam>` | Idem, volgens een vaste lijst in de map. | Bijvoorbeeld `observation-category` en `data-absent-reason`. Zie V1. | ✓ |
+| ALG-03 | `http://terminology.hl7.org/CodeSystem/<naam>` | `http://hl7.org/fhir/<naam>` | Idem, volgens een vaste lijst in de map: `observation-category`, `data-absent-reason`, `referencerange-meaning`. | Dit zijn de systemen van HL7 buiten v2 en v3 die de R4-profielen en basisbindingen voor deze resources gebruiken (V1). Een ander `terminology.hl7.org`-systeem in de uitvoer is een fout in poort 3. | ✓ |
 | ALG-04 | Alle andere systemen | Ongewijzigd | | SNOMED, LOINC, UCUM, NHG-tabel 45, de OID's en de NamingSystems van Nictiz en `fhir.nl` zijn in beide versies gelijk. `Coding.version` blijft. | ✓ |
 
 ### Extensies
@@ -111,7 +111,7 @@ De basisconversie neemt alle extensies over, ook die alleen in R4 bestaan. De ex
 | LTR-01 | `meta.profile` | `meta.profile` | Via ALG-20. | | ✓ |
 | LTR-02 | `identifier` | `identifier` | HL7. | | ✓ |
 | LTR-03 | `status` | `status` | HL7. | ResultaatStatus en TestUitslagStatus (NL-CM:13.1.6, 13.1.31). De codes zijn in STU3 en R4 gelijk. De STU3-extensie `TestResultStatus` (codes van de zib) blijft leeg; R4 heeft die codes niet apart. | ✓ |
-| LTR-04 | `category` (slice laboratoryCategory): `observation-category#laboratory` | `category` (slice LaboratoryTestResultCode): SNOMED `49581000146104` | Een category met de SNOMED-code toevoegen. De category `laboratory` blijft ook staan, met het STU3-systeem (ALG-03). | Verplicht in het STU3-profiel (1..1). MedMij zoekt erop: `Observation?category=http://snomed.info/sct\|49581000146104`. Zie V5. | ✓ |
+| LTR-04 | `category` (slice laboratoryCategory): `observation-category#laboratory` | `category` (slice LaboratoryTestResultCode): SNOMED `49581000146104` | Een category met de SNOMED-code en display `Laboratory test finding (finding)` toevoegen. De category `laboratory` blijft ook staan, met het STU3-systeem (ALG-03). | Verplicht in het STU3-profiel (1..1). MedMij zoekt erop: `Observation?category=http://snomed.info/sct\|49581000146104`. Zie V5. | ✓ |
 | LTR-05 | `category` (slice resultType) | `category` (slice ResultType) | HL7. | ResultaatType, NL-CM:13.1.7. Ongewijzigd tussen de zibs. | – |
 | LTR-06 | `code` | `code` | HL7. | TestCode en OnderzoekCode (NL-CM:13.1.8, 13.1.4). zib2020 beperkt TestCode tot LOINC en NHG-tabel 45; zib2017 heeft geen codelijst. Alle R4-codes zijn dus geldig in STU3. | ✓ (LOINC, NHG) |
 | LTR-07 | `subject` | `subject` | HL7. | | ✓ |
@@ -148,7 +148,7 @@ De basisconversie neemt alle extensies over, ook die alleen in R4 bestaan. De ex
 | DR-02 | `identifier` | `identifier` | HL7. | In Lab2patient de aanvraag-id (OrderId). | ✓ |
 | DR-03 | `basedOn` | Vervalt | | Als LTR-25. | ✓ |
 | DR-04 | `status` | `status` | HL7. | De codes zijn gelijk. De STU3-extensie `ResultStatus` blijft leeg, als bij LTR-03. | ✓ |
-| DR-05 | `category` (slice laboratoryCategory): `v2-0074#LAB` | `category.coding` (slice laboratoryTestResultCode): SNOMED `4241000179101` | De SNOMED-coding toevoegen. `LAB` blijft als coding staan, met het STU3-systeem (ALG-01). | Verplicht in het STU3-profiel. MedMij zoekt erop: `DiagnosticReport?category=http://snomed.info/sct\|4241000179101`. Zie V5. | ✓ |
+| DR-05 | `category` (slice laboratoryCategory): `v2-0074#LAB` | `category.coding` (slice laboratoryTestResultCode): SNOMED `4241000179101` | De SNOMED-coding met display `Laboratory report (record artifact)` toevoegen. `LAB` blijft als coding staan, met het STU3-systeem (ALG-01). | Verplicht in het STU3-profiel. MedMij zoekt erop: `DiagnosticReport?category=http://snomed.info/sct\|4241000179101`. Zie V5. | ✓ |
 | DR-06 | `category` (slice resultType) | `category.coding` (slice resultType) | De coding komt in dezelfde `category` als DR-05. | STU3 heeft één `category` (0..1, in dit profiel 1..1), R4 meerdere. | – |
 | DR-07 | `code` | `code` | HL7. | OnderzoekCode (PanelOrBattery), NL-CM:13.1.4. | ✓ |
 | DR-08 | `subject` | `subject` | HL7. | | ✓ |
@@ -222,7 +222,7 @@ De basisconversie neemt alle extensies over, ook die alleen in R4 bestaan. De ex
 | --- | --- | --- | --- | --- | --- |
 | PRR-01 | `meta.profile` | `meta.profile` | Via ALG-20. | | ✓ |
 | PRR-02 | `practitioner`, `organization` | Gelijk | HL7. | Zorgaanbieder, NL-CM:17.1.6. | ✓ |
-| PRR-03 | `specialty` (Specialisme NL-CM:17.1.4) | `specialty` | HL7. Een coding met `urn:oid:2.16.840.1.113883.2.4.6.7` valt in de STU3-slice SpecialtyAGB, met `http://fhir.nl/fhir/NamingSystem/uzi-rolcode` in SpecialtyUZI. | STU3 staat één `specialty` toe; zie V10. | ✓ (AGB) |
+| PRR-03 | `specialty` (Specialisme NL-CM:17.1.4) | `specialty` | HL7. Een coding met `urn:oid:2.16.840.1.113883.2.4.6.7` valt in de STU3-slice SpecialtyAGB, met `http://fhir.nl/fhir/NamingSystem/uzi-rolcode` in SpecialtyUZI. | STU3 staat één `specialty` toe. Alleen de specialty uit de zib-slice (NL-CM:17.1.4, max. 1) gaat mee; andere specialty's zijn geen zib-concept en vervallen (V10). | ✓ (AGB) |
 | PRR-04 | `telecom` | `telecom` | Via ALG-36 tot en met ALG-38. | | ✓ |
 | PRR-05 | `location` | Vervalt | | Verwijst naar een Location (`nl-core-HealthcareProvider`) die niet in de conversie zit. Zie V9. | – |
 
@@ -234,7 +234,7 @@ De basisconversie neemt alle extensies over, ook die alleen in R4 bestaan. De ex
 | --- | --- | --- | --- | --- | --- |
 | ORG-01 | `meta.profile` | `meta.profile` | Via ALG-20. | | ✓ |
 | ORG-02 | `identifier` (slices ura, agb) | `identifier` (slices URA, AGB) | HL7. | Zelfde NamingSystems. | ✓ (URA) |
-| ORG-03 | `type` (slices organizationType, departmentSpecialty) | `type` (slices organizationType, departmentSpecialty) | HL7. | OrganisatieType en AfdelingSpecialisme, NL-CM:17.2.4 en 17.2.7. De codelijst OrganisatieType is in 2020 gewijzigd; zie V4. | ✓ (organizationType) |
+| ORG-03 | `type` (slices organizationType, departmentSpecialty) | `type` (slices organizationType, departmentSpecialty) | HL7. | OrganisatieType en AfdelingSpecialisme, NL-CM:17.2.4 en 17.2.7. De codelijst OrganisatieType 2020 heeft zes codes die 2017 niet kent: A1, BRA, DIA, H1, H2, K4. De STU3-binding is required, dus een coding met een van die codes vervalt (V4). | ✓ (organizationType) |
 | ORG-04 | `name` | `name` | HL7. | OrganisatieNaam, NL-CM:17.2.3. | ✓ |
 | ORG-05 | `telecom`, `address` | Gelijk | Via ALG-33 tot en met ALG-38. | Adresgegevens is in zib2020 0..*, in zib2017 0..1; FHIR staat in beide meerdere toe. | ✓ |
 | ORG-06 | `partOf`, `contact` | Gelijk | HL7. | | – |
@@ -243,13 +243,13 @@ De basisconversie neemt alle extensies over, ook die alleen in R4 bestaan. De ex
 
 | # | Vraag | Regel |
 | --- | --- | --- |
-| V1 | Welke codesystemen van HL7 komen in de praktijk voor? We beginnen met de systemen in de profielen en het testmateriaal en vullen de lijst aan. | ALG-03 |
-| V2 | Laten we onbekende extensies vervallen (geldige STU3, maar verlies van gegevens), of nemen we ze mee? | ALG-18 |
-| V3 | Klopt het omzetten van een referentie naar PractitionerRole in een referentie naar de Practitioner plus extensie? Dat werkt alleen als de PractitionerRole naar een Practitioner verwijst. | ALG-22 |
-| V4 | De codelijsten voor AdresSoort en OrganisatieType zijn in zib2020 gewijzigd. Komen er R4-codes voor die in de lijst van 2017 niet bestaan, en wat doen we dan? | ALG-34, ORG-03 |
-| V5 | Welke display krijgen de toegevoegde SNOMED-categorieën, en moeten `laboratory` en `LAB` naast de SNOMED-code blijven staan? | LTR-04, DR-05 |
-| V6 | Uitvoerder (PPRF) en verantwoordelijk laboratorium (RESP) komen in STU3 allebei in `performer` en zijn dan niet te onderscheiden. Is dat acceptabel, of nemen we alleen het verantwoordelijke laboratorium mee? | LTR-11, LTR-12 |
+| V1 | ~~Welke codesystemen van HL7 komen in de praktijk voor?~~ Uitgezocht op 2026-12-10: in de R4-profielen en basisbindingen voor deze resources alleen `observation-category`, `data-absent-reason` en `referencerange-meaning` buiten v2 en v3. Vaste lijst in ALG-03; een ander systeem valt op in poort 3. | ALG-03 |
+| V2 | ~~Laten we onbekende extensies vervallen?~~ Uitgezocht op 2026-12-10: ja. Alle extensies die de R4-profielen voor deze resources noemen, hebben een eigen regel; ALG-18 vangt alleen het onverwachte op. Een R4-URL is voor een STU3-ontvanger niet op te lossen. Poort 4 (dekking) meldt elke extensie in de invoer zonder regel, zodat niets stil verdwijnt. | ALG-18 |
+| V3 | ~~Klopt de omzetting naar Practitioner plus extensie?~~ Uitgezocht op 2026-12-10: ja, `practitionerrole-reference` is de extensie van Nictiz hiervoor (context Reference). In de R4-labprofielen wijst `Observation.performer` alleen naar Organization; het speelt bij `DiagnosticReport.performer` en `Patient.generalPractitioner`. Zonder Practitioner bevat de Reference alleen de extensie en `display`. | ALG-22 |
+| V4 | ~~Komen er R4-codes voor die 2017 niet kent?~~ Uitgezocht op 2026-12-10: AdresSoort heeft dezelfde codes, alleen het systeem verschilt (ALG-02). OrganisatieType heeft zes nieuwe codes; die vervallen, zie ORG-03. | ALG-34, ORG-03 |
+| V5 | ~~Welke display, en blijven `laboratory` en `LAB` staan?~~ Uitgezocht op 2026-12-10: de displays uit de STU3-profielen (`defaultValue`) en de voorbeelden van Nictiz. `laboratory` en `LAB` blijven: de slicing is open, dus het mag, en er gaat niets verloren. | LTR-04, DR-05 |
+| V6 | Uitvoerder (PPRF) en verantwoordelijk laboratorium (RESP) komen in STU3 allebei in `performer` en zijn dan niet te onderscheiden. Is dat acceptabel, of nemen we alleen het verantwoordelijke laboratorium mee? **Ligt bij Jasper.** STU3 definieert `performer` als "Who was responsible for asserting the observed value", dus RESP. | LTR-11, LTR-12 |
 | V7 | ~~ResultaatInterpretatie en Toelichting komen samen in één `comment`. In welke volgorde, en met welk scheidingsteken of label?~~ Besloten op 2026-11-18: eerst `Interpretatie:`, dan `Toelichting:`, gescheiden door een lege regel, altijd met label. Markdown is niet mogelijk; `comment` is in STU3 een string. | LTR-17, LTR-18 |
-| V8 | Moet een Specimen met een micro-organisme het STU3-profiel `zib-LaboratoryTestResult-Specimen-Isolate` krijgen? Microbiologie zit niet in het testmateriaal. | SPC-04 |
-| V9 | Device (BronMonster) en Location komen in het testmateriaal niet voor. Maken we er maps voor, of laten we ze vervallen? | SPC-06, PRR-05 |
-| V10 | Wat doen we als een PractitionerRole meer dan één `specialty` heeft? | PRR-03 |
+| V8 | Moet een Specimen met een micro-organisme het STU3-profiel `zib-LaboratoryTestResult-Specimen-Isolate` krijgen? Uitgezocht: ja, de structuur is in beide versies gelijk (aparte Specimen met `parent`). Herkennen of `type` een micro-organisme is, vraagt een terminologieserver of een vaste lijst. **Ligt bij Jasper:** valt microbiologie in de eerste slice? | SPC-04 |
+| V9 | Device (BronMonster) en Location komen in het testmateriaal niet voor. Uitgezocht: STU3 kan beide opnemen (`zib-MedicalDeviceProduct` als `Specimen.subject`, `PractitionerRole.location`). **Ligt bij Jasper:** samen met V8 een vraag over de scope van de eerste slice. | SPC-06, PRR-05 |
+| V10 | ~~Wat doen we bij meer dan één `specialty`?~~ Uitgezocht op 2026-12-10: het R4-profiel heeft één zib-slice (NL-CM:17.1.4, max. 1); alleen die gaat mee, zie PRR-03. | PRR-03 |
